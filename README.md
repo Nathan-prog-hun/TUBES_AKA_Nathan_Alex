@@ -5,6 +5,7 @@
 | Nama | NIM | Kelas |
 |---|---|---|
 | Nathan Johanes Sibuea | 103022500011 | SE-49-04 |
+| Alexander Nelson Jose | 103022500013 | SE-49-04 |
 
 ## Studi Kasus
 Sebagai pustakawan digital, pengguna ingin mengurutkan daftar buku berdasarkan harga (`Price`) menggunakan dataset **Books Dataset** (`kaggle.com/datasets/elvinrustam/books-dataset`) agar dapat menemukan buku sesuai anggaran pembaca.
