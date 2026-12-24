@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perpustakaan Digital - Urutkan Buku Berdasarkan Harga (AKA)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f4f6f9;
+      color: #222;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin-bottom: 4px;
+      font-size: 24px;
+    }
+    .subtitle {
+      margin-top: 0;
+      color: #555;
+      font-size: 14px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+    select, input[type="number"], input[type="file"] {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    button {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #fff;
+      font-weight: bold;
+    }
+    .btn-primary {
+      background-color: #0d6efd;
+    }
+    .btn-success {
+      background-color: #198754;
+    }
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background-color: #eef4ff;
+      border-left: 4px solid #0d6efd;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #f1f3f5;
+    }
+    .table-wrap {
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      background: #e9ecef;
+      color: #333;
+      padding: 8px 14px;
+    }
+    .tab-btn.active {
+      background: #0d6efd;
+      color: #fff;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    canvas {
+      width: 100%;
+      max-width: 900px;
+      height: auto;
+      border: 1px solid #eee;
+      background: #fff;
+    }
+    .legend {
+      margin-top: 8px;
+      font-size: 13px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .legend-box {
+      display: inline-block;
+      width: 14px;
+      height: 10px;
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Perpustakaan Digital — Urutkan Buku Berdasarkan Harga</h1>
+    <p class="subtitle">Tugas Besar Analisis Kompleksitas Algoritma (Insertion Sort Iteratif vs Merge Sort Rekursif)</p>
+
+    <div class="card">
+      <div class="controls">
+        <div class="field">
+          <label for="csvFile">Import BooksDataset.csv (Opsional)</label>
+          <input type="file" id="csvFile" accept=".csv">
+        </div>
+        <div class="field">
+          <label for="algoSelect">Pilih Algoritma</label>
+          <select id="algoSelect">
+            <option value="insertion">Insertion Sort (Iteratif)</option>
+            <option value="merge">Merge Sort (Rekursif)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="scenarioSelect">Skenario Data</label>
+          <select id="scenarioSelect">
+            <option value="random">Acak (Average Case)</option>
+            <option value="nearly">Hampir Terurut (Best Case)</option>
+            <option value="reverse">Terurut Terbalik (Worst Case)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sizeInput">Ukuran Input (n)</label>
+          <input type="number" id="sizeInput" value="100" min="10" max="5000">
+        </div>
+        <button class="btn-primary" onclick="runSingleSort()">Urutkan Buku</button>
+        <button class="btn-success" onclick="runBenchmark()">Jalankan Benchmark (n=100..1000)</button>
+      </div>
+      <div class="status" id="statusBox">
+        Dataset siap digunakan: 1000 buku (data simulasi awal). Kamu bisa langsung klik Urutkan Buku atau import file BooksDataset.csv.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('tabBooks', this)">1. Daftar Buku (Hasil Urut)</button>
+        <button class="tab-btn" onclick="showTab('tabTable', this)">2. Tabel Running Time</button>
+        <button class="tab-btn" onclick="showTab('tabChart', this)">3. Grafik Running Time</button>
+      </div>
+
+      <div id="tabBooks" class="tab-content active">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Judul Buku</th>
+                <th>Authors</th>
+                <th>Category</th>
+                <th>Publisher</th>
+                <th>Price ($)</th>
+              </tr>
+            </thead>
+            <tbody id="bookTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabTable" class="tab-content">
+        <table>
+          <thead>
+            <tr>
+              <th>Ukuran (n)</th>
+              <th>Skenario</th>
+              <th>Insertion Sort (ms)</th>
+              <th>Insertion Comparisons</th>
+              <th>Merge Sort (ms)</th>
+              <th>Merge Comparisons</th>
+            </tr>
+          </thead>
+          <tbody id="benchTableBody">
+            <tr>
+              <td colspan="6">Klik "Jalankan Benchmark (n=100..1000)" untuk mengisi tabel perbandingan.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="tabChart" class="tab-content">
+        <canvas id="runningTimeChart" width="900" height="400"></canvas>
+        <div class="legend">
+          <span><span class="legend-box" style="background:#dc3545;"></span>Insertion Sort (Iteratif)</span>
+          <span><span class="legend-box" style="background:#0d6efd;"></span>Merge Sort (Rekursif)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    class InsertionSortStrategy {
+      constructor() {
+        this.name = "Insertion Sort (Iteratif)";
+      }
+
+      sort(books) {
+        let comparisons = 0;
+        const start = performance.now();
+        const n = books.length;
+
+        for (let i = 1; i < n; i++) {
+          const key = books[i];
+          let j = i - 1;
+
+          while (j >= 0) {
+            comparisons++;
+            if (books[j].price > key.price) {
+              books[j + 1] = books[j];
+              j--;
+            } else {
+              break;
+            }
+          }
+          books[j + 1] = key;
+        }
+
+        const end = performance.now();
+        return {
+          timeMs: end - start,
+          comparisons: comparisons
+        };
+      }
+    }
+
+    class MergeSortStrategy {
+      constructor() {
+        this.name = "Merge Sort (Rekursif)";
+        this.comparisons = 0;
+      }
+
+      sort(books) {
+        this.comparisons = 0;
+        const start = performance.now();
+
+        if (books.length > 1) {
+          this.mergeSort(books, 0, books.length - 1);
+        }
+
+        const end = performance.now();
+        return {
+          timeMs: end - start,
+          comparisons: this.comparisons
+        };
+      }
+
+      mergeSort(books, left, right) {
+        if (left < right) {
+          const mid = Math.floor((left + right) / 2);
+          this.mergeSort(books, left, mid);
+          this.mergeSort(books, mid + 1, right);
+          this.merge(books, left, mid, right);
+        }
+      }
+
+      merge(books, left, mid, right) {
+        const leftArr = books.slice(left, mid + 1);
+        const rightArr = books.slice(mid + 1, right + 1);
+
+        let i = 0;
+        let j = 0;
+        let k = left;
+
+        while (i < leftArr.length && j < rightArr.length) {
+          this.comparisons++;
+          if (leftArr[i].price <= rightArr[j].price) {
+            books[k] = leftArr[i];
+            i++;
+          } else {
+            books[k] = rightArr[j];
+            j++;
+          }
+          k++;
+        }
+
+        while (i < leftArr.length) {
+          books[k] = leftArr[i];
+          i++;
+          k++;
+        }
+
+        while (j < rightArr.length) {
+          books[k] = rightArr[j];
+          j++;
+          k++;
+        }
+      }
+    }
+
+    class BookLibraryService {
+      setStrategy(strategy) {
+        this.strategy = strategy;
+      }
+
+      sortBooks(books) {
+        return this.strategy.sort(books);
+      }
+    }
+
+    const libraryService = new BookLibraryService();
+    let masterBooks = generateDefaultBooks(1000);
+
+    function generateDefaultBooks(count) {
+      const cats = ["Fiction", "Technology", "History", "Science", "Business"];
+      const pubs = ["Penguin", "HarperCollins", "OReilly", "Oxford", "Wiley"];
+      const list = [];
+      for (let i = 1; i <= count; i++) {
+        const price = Math.round((5 + Math.random() * 95) * 100) / 100;
+        list.push({
+          title: "Book Title " + i,
+          authors: "Author " + ((i % 50) + 1),
+          category: cats[i % cats.length],
+          publisher: pubs[i % pubs.length],
+          price: price
+        });
+      }
+      return list;
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    document.getElementById("csvFile").addEventListener("change", function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const lines = e.target.result.split(/\r?\n/);
+        const parsed = [];
+        for (let i = 1; i < lines.length; i++) {
+          if (!lines[i].trim()) continue;
+          const cols = parseCSVLine(lines[i]);
+          if (cols.length >= 6) {
+            const price = parseFloat(cols[5].replace(/[^0-9.]/g, ""));
+            if (!isNaN(price) && price > 0) {
+              parsed.push({
+                title: cols[0],
+                authors: cols[1],
+                category: cols[3],
+                publisher: cols[4],
+                price: price
+              });
+            }
+          }
+        }
+        if (parsed.length > 0) {
+          masterBooks = parsed;
+          document.getElementById("statusBox").textContent =
+            "Berhasil memuat " + masterBooks.length + " buku dari file CSV.";
+          renderBooks(sampleBooks(masterBooks, 50));
+        } else {
+          document.getElementById("statusBox").textContent =
+            "Tidak ada data harga valid di file CSV. Menggunakan dataset default.";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function sampleBooks(source, n) {
+      const result = [];
+      for (let i = 0; i < n; i++) {
+        const b = source[i % source.length];
+        result.push({
+          title: b.title,
+          authors: b.authors,
+          category: b.category,
+          publisher: b.publisher,
+          price: b.price
+        });
+      }
+      return result;
+    }
+
+    function prepareScenario(books, scenario) {
+      const arr = books.slice();
+      if (scenario === "nearly") {
+        new MergeSortStrategy().sort(arr);
+        const swaps = Math.max(1, Math.floor(arr.length / 50));
+        for (let i = 0; i < swaps; i++) {
+          const idx = Math.floor(Math.random() * Math.max(1, arr.length - 1));
+          const temp = arr[idx];
+          arr[idx] = arr[idx + 1];
+          arr[idx + 1] = temp;
+        }
+      } else if (scenario === "reverse") {
+        new MergeSortStrategy().sort(arr);
+        arr.reverse();
+      } else {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
+        }
+      }
+      return arr;
+    }
+
+    function getScenarioLabel(val) {
+      if (val === "nearly") return "Hampir Terurut (Best)";
+      if (val === "reverse") return "Terurut Terbalik (Worst)";
+      return "Acak (Average)";
+    }
+
+    function renderBooks(books) {
+      const tbody = document.getElementById("bookTableBody");
+      tbody.innerHTML = "";
+      const limit = Math.min(books.length, 200);
+      for (let i = 0; i < limit; i++) {
+        const b = books[i];
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + (i + 1) + "</td>" +
+          "<td>" + b.title + "</td>" +
+          "<td>" + b.authors + "</td>" +
+          "<td>" + b.category + "</td>" +
+          "<td>" + b.publisher + "</td>" +
+          "<td>" + b.price.toFixed(2) + "</td>";
+        tbody.appendChild(tr);
+      }
+    }
+
+    function runSingleSort() {
+      const algo = document.getElementById("algoSelect").value;
+      const scenario = document.getElementById("scenarioSelect").value;
+      let n = parseInt(document.getElementById("sizeInput").value, 10);
+      if (isNaN(n) || n < 1) n = 100;
+
+      const data = prepareScenario(sampleBooks(masterBooks, n), scenario);
+      const strategy = algo === "insertion" ? new InsertionSortStrategy() : new MergeSortStrategy();
+      libraryService.setStrategy(strategy);
+      const res = libraryService.sortBooks(data);
+
+      renderBooks(data);
+      document.getElementById("statusBox").textContent =
+        "Algoritma: " + strategy.name +
+        " | n = " + n +
+        " | Skenario: " + getScenarioLabel(scenario) +
+        " | Waktu Eksekusi: " + res.timeMs.toFixed(4) + " ms" +
+        " | Jumlah Perbandingan: " + res.comparisons;
+
+      showTab("tabBooks", document.querySelectorAll(".tab-btn")[0]);
+    }
+
+    function runBenchmark() {
+      const sizes = [100, 200, 400, 600, 800, 1000];
+      const scenario = document.getElementById("scenarioSelect").value;
+      const scenarioText = getScenarioLabel(scenario);
+
+      const insTimes = [];
+      const mrgTimes = [];
+      const tbody = document.getElementById("benchTableBody");
+      tbody.innerHTML = "";
+
+      const insertion = new InsertionSortStrategy();
+      const merge = new MergeSortStrategy();
+
+      for (let i = 0; i < sizes.length; i++) {
+        const n = sizes[i];
+        const base = prepareScenario(sampleBooks(masterBooks, n), scenario);
+
+        libraryService.setStrategy(insertion);
+        const insRes = libraryService.sortBooks(base.slice());
+
+        libraryService.setStrategy(merge);
+        const mrgRes = libraryService.sortBooks(base.slice());
+
+        insTimes.push(Number(insRes.timeMs.toFixed(4)));
+        mrgTimes.push(Number(mrgRes.timeMs.toFixed(4)));
+
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + n + "</td>" +
+          "<td>" + scenarioText + "</td>" +
+          "<td>" + insRes.timeMs.toFixed(4) + "</td>" +
+          "<td>" + insRes.comparisons + "</td>" +
+          "<td>" + mrgRes.timeMs.toFixed(4) + "</td>" +
+          "<td>" + mrgRes.comparisons + "</td>";
+        tbody.appendChild(tr);
+      }
+
+      drawChart(sizes, insTimes, mrgTimes, scenarioText);
+      document.getElementById("statusBox").textContent =
+        "Benchmark selesai untuk n = 100 s.d. 1000 pada skenario " + scenarioText +
+        ". Cek tab Tabel dan Grafik Running Time.";
+      showTab("tabTable", document.querySelectorAll(".tab-btn")[1]);
+    }
+
+    function drawChart(labels, insTimes, mrgTimes, scenarioText) {
+      const canvas = document.getElementById("runningTimeChart");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const padLeft = 70;
+      const padRight = 30;
+      const padTop = 50;
+      const padBottom = 50;
+      const plotW = w - padLeft - padRight;
+      const plotH = h - padTop - padBottom;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = "#222";
+      ctx.font = "bold 15px Arial";
+      ctx.fillText("Running Time (ms) vs Ukuran Input (n) — " + scenarioText, padLeft, 28);
+
+      const maxVal = Math.max(...insTimes, ...mrgTimes, 0.01);
+
+      ctx.strokeStyle = "#e0e0e0";
+      ctx.fillStyle = "#444";
+      ctx.font = "12px Arial";
+      const ySteps = 5;
+      for (let i = 0; i <= ySteps; i++) {
+        const y = padTop + plotH - (i / ySteps) * plotH;
+        const val = (maxVal * i) / ySteps;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(w - padRight, y);
+        ctx.stroke();
+        ctx.fillText(val.toFixed(3), 10, y + 4);
+      }
+
+      ctx.strokeStyle = "#333";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, padTop);
+      ctx.lineTo(padLeft, padTop + plotH);
+      ctx.lineTo(w - padRight, padTop + plotH);
+      ctx.stroke();
+
+      function getX(index) {
+        return padLeft + (index / (labels.length - 1)) * plotW;
+      }
+
+      function getY(val) {
+        return padTop + plotH - (val / maxVal) * plotH;
+      }
+
+      ctx.fillStyle = "#333";
+      ctx.font = "12px Arial";
+      for (let i = 0; i < labels.length; i++) {
+        const x = getX(i);
+        ctx.fillText("n=" + labels[i], x - 18, padTop + plotH + 22);
+      }
+
+      function plotLine(data, color) {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i < data.length; i++) {
+          const x = getX(i);
+          const y = getY(data[i]);
+          if (i === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+
+        for (let i = 0; i < data.length; i++) {
+          const x = getX(i);
+          const y = getY(data[i]);
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      plotLine(insTimes, "#dc3545");
+      plotLine(mrgTimes, "#0d6efd");
+    }
+
+    function showTab(tabId, btn) {
+      const contents = document.querySelectorAll(".tab-content");
+      contents.forEach(c => c.classList.remove("active"));
+      const btns = document.querySelectorAll(".tab-btn");
+      btns.forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    renderBooks(sampleBooks(masterBooks, 50));
+  </script>
+</body>
+</html>
