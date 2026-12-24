@@ -17,23 +17,23 @@ Aplikasi mengimplementasikan **Strategy Pattern** melalui satu kontrak bersama (
 ## Screenshot Aplikasi
 
 ### 1. Tampilan Utama Aplikasi
-![Tampilan Utama](screenshots/01-tampilan-utama.png)
+![Tampilan Utama](screenshots/tampilan_awal.png)
 Antarmuka utama yang menampilkan daftar buku dari Books Dataset, pilihan algoritma (iteratif/rekursif), dan pengaturan ukuran input (`n`).
 
 ### 2. Hasil Pengurutan — Insertion Sort (Iteratif)
-![Hasil Iteratif](screenshots/02-hasil-iteratif.png)
+![Hasil Iteratif](screenshots/iteratif.png)
 Hasil pengurutan buku berdasarkan harga menggunakan Insertion Sort beserta waktu eksekusi dan jumlah perbandingan.
 
 ### 3. Hasil Pengurutan — Merge Sort (Rekursif)
-![Hasil Rekursif](screenshots/03-hasil-rekursif.png)
+![Hasil Rekursif](screenshots/rekursif.png)
 Hasil pengurutan buku berdasarkan harga menggunakan Merge Sort beserta waktu eksekusi dan jumlah perbandingan.
 
 ### 4. Tabel Perbandingan Running Time
-![Tabel Running Time](screenshots/04-tabel-running-time.png)
+![Tabel Running Time](screenshots/perbandingan.png)
 Tabel perbandingan waktu eksekusi untuk 6 ukuran data (`n = 100` s.d. `1000`) pada skenario hampir terurut (*best case*), acak (*average case*), dan terurut terbalik (*worst case*).
 
 ### 5. Grafik Perbandingan Running Time
-![Grafik Running Time](screenshots/05-grafik-running-time.png)
+![Grafik Running Time](screenshots/grafik.png)
 Visualisasi grafik perbandingan *running time* vs ukuran input (`n`) antara Insertion Sort dan Merge Sort menggunakan HTML `<canvas>` murni.
 
 ## Analisis Perbandingan & Mini ADR
